@@ -1,0 +1,1255 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>GATE MASTERY | Graph Theory — Lesson 11</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700;800&display=swap');
+
+:root{
+ --bg:#101827;--bg2:#17253a;--gold:#d9b574;--gold2:#f0d9a8;
+ --paper:#fffaf1;--ink:#292e38;--muted:#827c71;
+ --line:#e8dfce;--blue:#263f61;--green:#477a5a;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:#fff;
+ font-family:'DM Sans',sans-serif;overflow-x:hidden;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.topbar{
+ height:76px;padding:0 5%;display:flex;align-items:center;
+ justify-content:space-between;gap:15px;background:#0b1220;
+ border-bottom:1px solid #344258;position:sticky;top:0;z-index:30;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-icon{
+ width:40px;height:40px;border:1px solid var(--gold);
+ display:grid;place-items:center;color:var(--gold);font-size:22px;
+ border-radius:12px;transform:rotate(-5deg);
+}
+.brand-name{font-size:17px;font-weight:800;letter-spacing:2px}
+.brand-name small{display:block;font-size:9px;color:#aab6c7;letter-spacing:3px;margin-top:3px}
+.top-actions{display:flex;gap:8px;align-items:center}
+.btn{
+ border:1px solid #52637a;background:#1b2a40;color:#fff;
+ border-radius:9px;padding:10px 14px;transition:.25s;
+}
+.btn:hover{background:#344b69;transform:translateY(-2px)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#172236;font-weight:800}
+.btn.icon{width:40px;height:40px;padding:0;font-size:17px}
+.progress-area{height:3px;background:#293950}
+.progress-bar{height:3px;background:var(--gold);width:0;transition:width .4s}
+.hero-strip{
+ max-width:1150px;margin:23px auto 0;padding:0 20px;
+ display:flex;justify-content:space-between;align-items:center;
+ color:#aab7c8;font-size:12px;letter-spacing:1px;text-transform:uppercase;
+}
+.hero-strip strong{color:var(--gold);font-weight:700}
+.reading-toolbar{
+ position:sticky;top:76px;z-index:20;
+ display:flex;justify-content:center;align-items:center;gap:7px;
+ padding:12px;background:#121e30ef;backdrop-filter:blur(15px);
+ border-bottom:1px solid #2c3b50;flex-wrap:wrap;
+}
+.reading-toolbar .btn{padding:8px 12px;font-size:13px}
+.page-count{font-size:13px;color:#c4ccda}
+.page-count input{
+ width:46px;background:#0b1525;color:white;border:1px solid #53647b;
+ padding:7px;border-radius:6px;text-align:center;
+}
+.book-stage{padding:20px 20px 45px;perspective:2400px}
+.book{
+ width:min(1180px,100%);margin:auto;display:grid;
+ grid-template-columns:1fr 1fr;position:relative;
+ filter:drop-shadow(0 25px 40px #0008);
+ transform-style:preserve-3d;
+}
+.book:after{
+ content:"";position:absolute;left:50%;top:0;bottom:0;width:18px;
+ transform:translateX(-50%);z-index:5;pointer-events:none;
+ background:linear-gradient(90deg,#0005,#fff3 40%,#0004 70%,#fff2);
+}
+.page{
+ min-width:0;min-height:735px;height:min(78vh,850px);
+ position:relative;padding:60px clamp(28px,5vw,65px) 72px;
+ background:var(--paper);color:var(--ink);
+ font-family:'Playfair Display',Georgia,serif;
+ font-size:17px;line-height:1.85;overflow-y:auto;
+ scrollbar-width:thin;scrollbar-color:#d5c6aa transparent;
+}
+.page.left{border-radius:12px 0 0 12px;border-right:1px solid #ddd1bc}
+.page.right{border-radius:0 12px 12px 0}
+.page h1{font-size:clamp(28px,3vw,39px);line-height:1.2;color:#1e3552;margin-top:0}
+.page h2{font-size:26px;color:#1e3552;border-bottom:1px solid #d8bd8b;padding-bottom:12px}
+.page h3{font-size:20px;color:#31516f;margin-top:26px}
+.page p{margin:14px 0}
+.page li{margin:9px 0}
+.page-number{
+ position:absolute;bottom:23px;left:0;width:100%;text-align:center;
+ font:12px 'DM Sans',sans-serif;color:#a39a89;letter-spacing:2px;
+}
+.page-number:before{content:"—  "}
+.page-number:after{content:"  —"}
+.cover{
+ min-height:590px;height:100%;border:1px solid #cba96b;
+ outline:5px solid #263d5a;outline-offset:-12px;
+ background:
+ radial-gradient(ellipse at 50% 42%,#385477 0%,transparent 62%),
+ linear-gradient(145deg,#111e32,#243e5d 60%,#132238);
+ display:flex;flex-direction:column;align-items:center;
+ justify-content:center;text-align:center;padding:35px;color:white;
+ position:relative;overflow:hidden;
+}
+.cover:before,.cover:after{
+ content:"";position:absolute;width:280px;height:280px;
+ border:1px solid #d9b57435;border-radius:50%;
+}
+.cover:before{top:-140px;left:-140px}
+.cover:after{bottom:-140px;right:-140px}
+.cover-emblem{
+ width:82px;height:82px;border:1px solid var(--gold);
+ border-radius:50%;display:grid;place-items:center;
+ color:var(--gold);font-size:35px;margin-bottom:30px;
+ box-shadow:0 0 30px #d9b57424;
+}
+.cover-kicker{font:11px 'DM Sans',sans-serif;letter-spacing:5px;color:var(--gold2)}
+.cover h1{font-size:clamp(35px,5vw,57px);letter-spacing:5px;color:#f2d7a0;margin:23px 0}
+.cover h2{border:0;color:#fff;font-size:24px;letter-spacing:2px}
+.cover p{font:14px 'DM Sans',sans-serif;color:#d5ddeb;max-width:380px}
+.cover-bottom{position:absolute;bottom:42px;font:10px 'DM Sans',sans-serif;letter-spacing:3px;color:#d9bd86}
+.section-label{
+ display:inline-flex;align-items:center;gap:8px;
+ font:700 10px 'DM Sans',sans-serif;letter-spacing:2px;
+ color:#9a7136;text-transform:uppercase;margin-bottom:16px;
+}
+.section-label:before{content:"";width:22px;height:1px;background:#b18b50}
+.callout{
+ background:#f2eee5;border-left:4px solid #c7a05b;
+ padding:16px 19px;margin:21px 0;border-radius:0 8px 8px 0;
+}
+.formula{
+ background:linear-gradient(135deg,#edf1f5,#e4eaf0);
+ color:#203b5c;border:1px solid #dce3e9;
+ border-radius:9px;padding:18px;text-align:center;
+ font-size:22px;font-weight:700;margin:20px 0;
+ box-shadow:0 5px 15px #1a30400b;
+}
+.example{
+ border:1px solid #ded4c3;border-radius:10px;padding:19px;margin:20px 0;
+ background:#fffdf8;
+}
+.example-title{font:800 11px 'DM Sans',sans-serif;color:#a77b38;letter-spacing:2px;text-transform:uppercase}
+.diagram{
+ background:#f3f0e9;border-radius:10px;padding:18px;
+ margin:20px 0;text-align:center;border:1px solid #e6dfd1;
+}
+.diagram svg{max-width:100%;height:auto}
+.diagram-caption{font:12px 'DM Sans',sans-serif;color:#81796c;margin-top:8px}
+table{border-collapse:collapse;width:100%;margin:18px 0;font:13px 'DM Sans',sans-serif}
+th,td{border:1px solid #ded6c8;padding:10px;text-align:center}
+th{background:#e9e5dc;color:#263d5a}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;padding:10px 8px 10px 45px;position:relative}
+.steps li:before{
+ content:counter(s);position:absolute;left:0;top:8px;
+ width:28px;height:28px;border-radius:9px;
+ background:#243e5d;color:#fff;display:grid;place-items:center;
+ font:700 13px 'DM Sans',sans-serif;
+}
+.question{
+ background:#fffdf8;border:1px solid #e1d8c9;border-radius:11px;
+ padding:19px;margin:19px 0;
+}
+.question-title{font:700 15px 'DM Sans',sans-serif;line-height:1.6}
+.question button{
+ display:block;width:100%;text-align:left;margin:9px 0;
+ padding:11px 14px;background:#edf0f3;color:#2c4058;
+ border:1px solid #d9e0e5;border-radius:7px;
+ font:14px 'DM Sans',sans-serif;transition:.2s;
+}
+.question button:hover:not(:disabled){background:#dce6ef}
+.question button:disabled{cursor:default;opacity:.85}
+.answer{
+ display:none;margin-top:12px;padding:13px;border-radius:8px;
+ background:#e7f1e7;color:#2e5036;font:14px 'DM Sans',sans-serif;
+}
+.answer.show{display:block}
+.toc{
+ position:fixed;z-index:50;top:0;left:-360px;width:330px;height:100vh;
+ background:#101c2e;padding:25px;overflow-y:auto;transition:left .35s;
+ box-shadow:15px 0 45px #0007;
+}
+.toc.open{left:0}
+.toc h2{font-family:'Playfair Display',serif;color:var(--gold)}
+.toc p{font-size:12px;color:#9eacbf}
+.toc button{
+ display:block;width:100%;text-align:left;margin:7px 0;
+ background:#1a2b42;border:1px solid #354961;
+}
+.toc button.selected{border-color:var(--gold);color:var(--gold)}
+.overlay{display:none;position:fixed;inset:0;z-index:49;background:#0009}
+.overlay.show{display:block}
+.bottom-info{
+ max-width:1150px;margin:0 auto 30px;padding:0 20px;
+ display:flex;justify-content:space-between;gap:10px;
+ color:#9eacbf;font:12px 'DM Sans',sans-serif;flex-wrap:wrap;
+}
+.toast{
+ position:fixed;bottom:25px;left:50%;transform:translate(-50%,20px);
+ background:#263d5a;color:white;padding:12px 20px;
+ border:1px solid #d9b574;border-radius:30px;
+ opacity:0;pointer-events:none;transition:.3s;z-index:100;
+ font:13px 'DM Sans',sans-serif;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.reader-dark .page{background:#202b39;color:#e9edf1}
+.reader-dark .page h1,.reader-dark .page h2,.reader-dark .page h3{color:#d6dfec}
+.reader-dark .formula,.reader-dark .callout,.reader-dark .diagram,
+.reader-dark .example,.reader-dark .question{background:#2b394a;color:#edf1f6;border-color:#48566a}
+.reader-dark th{background:#34465b;color:white}
+.reader-dark td{border-color:#526174}
+.reader-dark .question button{background:#3a4b60;color:white;border-color:#52647b}
+.reader-dark .answer{background:#294637;color:#e4f4e7}
+.turn-next{animation:flipNext .7s ease}
+.turn-prev{animation:flipPrev .7s ease}
+@keyframes flipNext{
+ 0%{transform:rotateY(0);filter:brightness(1)}
+ 40%{transform:rotateY(-13deg);filter:brightness(.8)}
+ 100%{transform:rotateY(0);filter:brightness(1)}
+}
+@keyframes flipPrev{
+ 0%{transform:rotateY(0);filter:brightness(1)}
+ 40%{transform:rotateY(13deg);filter:brightness(.8)}
+ 100%{transform:rotateY(0);filter:brightness(1)}
+}
+@media(max-width:760px){
+ .topbar{height:65px;padding:0 13px}
+ .brand-name{font-size:14px}
+ .top-actions .desktop-only{display:none}
+ .reading-toolbar{top:65px;padding:9px 5px;gap:5px}
+ .reading-toolbar .btn{padding:8px 10px;font-size:12px}
+ .book{display:block;min-height:75vh}
+ .book:after{display:none}
+ .page{display:none;min-height:75vh;height:auto;padding:35px 25px 65px;border-radius:10px!important;font-size:17px}
+ .page.active{display:block}
+ .page h1{font-size:30px}
+ .page h2{font-size:24px}
+ .cover{min-height:67vh}
+ .hero-strip{margin-top:15px;font-size:10px}
+ .book-stage{padding:10px 9px 25px}
+ .bottom-info{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+ <div class="brand">
+  <div class="brand-icon">✦</div>
+  <div class="brand-name">GATE MASTERY
+   <small>THE DIGITAL LEARNING LIBRARY</small>
+  </div>
+ </div>
+ <div class="top-actions">
+  <button class="btn desktop-only" onclick="showBookmarks()">☆ Saved pages</button>
+  <button class="btn" onclick="toggleTOC()">☰ Contents</button>
+ </div>
+</header>
+
+<div class="progress-area"><div class="progress-bar" id="progress"></div></div>
+
+<div class="hero-strip">
+ <span><strong>Computer Science</strong> / Discrete Mathematics</span>
+ <span>Volume 01 · Lesson 11</span>
+</div>
+
+<nav class="reading-toolbar">
+ <button class="btn icon" title="Decrease font" onclick="changeFont(-1)">A−</button>
+ <button class="btn icon" title="Increase font" onclick="changeFont(1)">A+</button>
+ <button class="btn icon" title="Toggle reading mode" onclick="toggleTheme()">◐</button>
+ <button class="btn icon" title="Bookmark this page" onclick="bookmark()">☆</button>
+ <button class="btn" onclick="previous()">← Previous</button>
+ <span class="page-count">
+  <input id="pageInput" type="number" min="1" value="1"> /
+  <span id="total"></span>
+ </span>
+ <button class="btn gold" onclick="go()">Go</button>
+ <button class="btn gold" onclick="next()">Next →</button>
+</nav>
+
+<main class="book-stage">
+ <div class="book" id="book"></div>
+</main>
+
+<div class="bottom-info">
+ <span>Use ← → arrow keys to turn pages</span>
+ <span>Swipe left or right on mobile</span>
+ <span id="savedStatus">Your reading progress is saved automatically</span>
+</div>
+
+<aside class="toc" id="toc">
+ <h2>Book Contents</h2>
+ <p>Choose a section to jump directly to that page.</p>
+ <div id="tocList"></div>
+ <button class="btn" onclick="toggleTOC()" style="margin-top:20px">Close contents ×</button>
+</aside>
+
+<div class="overlay" id="overlay" onclick="toggleTOC()"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY="gm-graph-lesson11-page";
+const BOOKMARK_KEY="gm-graph-lesson11-bookmarks";
+
+const pages=[
+
+{
+ cover:true,
+ title:"PLANARITY",
+ subtitle:"LESSON 11",
+ description:"Planar Graphs · Euler's Formula · Face Degree · Non-Planarity",
+ tag:"DISCRETE MATHEMATICS"
+},
+
+{
+ title:"Lesson Roadmap",
+ body:`
+ <div class="section-label">Lesson 11 · Overview</div>
+ <h1>Welcome to Planarity</h1>
+ <p>Planarity is an important Graph Theory topic in GATE Computer Science. It studies whether a graph can be drawn on a plane without edge crossings.</p>
+
+ <h2>What You Will Learn</h2>
+ <ol class="steps">
+ <li>Planar and non-planar graphs</li>
+ <li>Complete graphs K₅ and K₃,₃</li>
+ <li>Embedding and regions (faces)</li>
+ <li>Degree of a region</li>
+ <li>Handshaking Lemma for faces</li>
+ <li>Euler's formula</li>
+ <li>Disconnected planar graphs</li>
+ <li>Planar edge inequality</li>
+ <li>Contrapositive non-planarity test</li>
+ <li>GATE-style solved problems and MCQs</li>
+ </ol>
+
+ <div class="callout">
+ <b>Learning objective:</b> Identify non-planar graphs and solve problems using Euler's formula and planar edge bounds.
+ </div>`
+},
+
+{
+ title:"Planar vs. Non-Planar Graphs",
+ body:`
+ <div class="section-label">01 · Basic definition</div>
+ <h1>What is a Planar Graph?</h1>
+
+ <p>A graph G is called <b>planar</b> if it can be drawn on a plane such that no two edges intersect except at their common endpoints.</p>
+
+ <div class="formula">Planar = A crossing-free drawing exists</div>
+
+ <h2>Non-Planar Graph</h2>
+ <p>A graph is <b>non-planar</b> if no possible drawing of that graph on a plane can avoid edge crossings.</p>
+
+ <div class="formula">Non-planar = No crossing-free embedding exists</div>
+
+ <h2>Important observation</h2>
+ <p>A particular drawing may show crossing edges. This does not automatically mean the graph is non-planar.</p>
+
+ <div class="callout">
+ <b>GATE concept:</b> Planarity depends on whether a crossing-free drawing exists, not whether the given drawing contains crossings.
+ </div>
+
+ <div class="diagram">
+ <svg viewBox="0 0 320 155">
+ <g stroke="#385779" stroke-width="4" fill="none">
+ <path d="M55 45 L155 45 L105 125 Z"/>
+ <path d="M55 45 L105 125"/>
+ </g>
+ <g fill="#d6ad63">
+ <circle cx="55" cy="45" r="13"/><circle cx="155" cy="45" r="13"/><circle cx="105" cy="125" r="13"/>
+ </g>
+ <text x="160" y="20" fill="#385779" font-size="12" text-anchor="middle">Crossing-free drawing</text>
+ </svg>
+ <div class="diagram-caption">A simple planar graph.</div>
+ </div>`
+},
+
+{
+ title:"K5 and K3,3",
+ body:`
+ <div class="section-label">02 · Important non-planar graphs</div>
+ <h1>Non-Planar Prototypes</h1>
+
+ <h2>1. Complete Graph K₅</h2>
+ <p>K₅ is a complete graph containing five vertices. Every vertex is connected to every other vertex.</p>
+
+ <div class="formula">n = 5<br>e = 5(5−1)/2 = 10<br>Degree = 4</div>
+
+ <div class="diagram">
+ <svg viewBox="0 0 300 205">
+ <g stroke="#385779" stroke-width="2.5" fill="none">
+ <path d="M150 25 L250 95 L210 180 L90 180 L50 95 Z"/>
+ <path d="M150 25 L210 180 M150 25 L90 180 M250 95 L90 180 M250 95 L50 95 M50 95 L210 180"/>
+ </g>
+ <g fill="#d6ad63" stroke="#fffaf1" stroke-width="2">
+ <circle cx="150" cy="25" r="12"/><circle cx="250" cy="95" r="12"/>
+ <circle cx="210" cy="180" r="12"/><circle cx="90" cy="180" r="12"/>
+ <circle cx="50" cy="95" r="12"/>
+ </g>
+ </svg>
+ <div class="diagram-caption">Schematic K₅ drawing; crossings are unavoidable.</div>
+ </div>
+
+ <div class="callout"><b>Result:</b> K₅ is non-planar. Removing any one edge makes K₅−e planar.</div>
+
+ <h2>2. Complete Bipartite Graph K₃,₃</h2>
+ <p>K₃,₃ has two disjoint vertex sets, each containing three vertices. Every vertex in one set is connected to all three vertices in the other set.</p>
+
+ <div class="formula">n = 6<br>e = 3 × 3 = 9<br>Degree = 3</div>
+
+ <div class="diagram">
+ <svg viewBox="0 0 310 190">
+ <g stroke="#385779" stroke-width="2.3">
+ <path d="M65 35 L245 35 M65 35 L245 95 M65 35 L245 155
+ M65 95 L245 35 M65 95 L245 95 M65 95 L245 155
+ M65 155 L245 35 M65 155 L245 95 M65 155 L245 155"/>
+ </g>
+ <g fill="#d6ad63">
+ <circle cx="65" cy="35" r="12"/><circle cx="65" cy="95" r="12"/><circle cx="65" cy="155" r="12"/>
+ <circle cx="245" cy="35" r="12"/><circle cx="245" cy="95" r="12"/><circle cx="245" cy="155" r="12"/>
+ </g>
+ <g fill="#203b5c" font-size="12" text-anchor="middle">
+ <text x="65" y="18">U₁</text><text x="65" y="78">U₂</text><text x="65" y="138">U₃</text>
+ <text x="245" y="18">V₁</text><text x="245" y="78">V₂</text><text x="245" y="138">V₃</text>
+ </g>
+ </svg>
+ <div class="diagram-caption">Every U vertex connects to every V vertex.</div>
+ </div>
+
+ <div class="callout"><b>Result:</b> K₃,₃ is non-planar. Removing any one edge makes it planar.</div>
+ `
+},
+
+{
+ title:"K5 vs. K3,3 Comparison",
+ body:`
+ <div class="section-label">03 · Comparison table</div>
+ <h1>Remember the Two Prototypes</h1>
+
+ <table>
+ <tr><th>Property</th><th>K₅</th><th>K₃,₃</th></tr>
+ <tr><td>Vertices</td><td>5</td><td>6</td></tr>
+ <tr><td>Edges</td><td>10</td><td>9</td></tr>
+ <tr><td>Degree</td><td>4</td><td>3</td></tr>
+ <tr><td>Type</td><td>Complete</td><td>Bipartite</td></tr>
+ <tr><td>Regularity</td><td>4-regular</td><td>3-regular</td></tr>
+ <tr><td>Planarity</td><td>Non-planar</td><td>Non-planar</td></tr>
+ <tr><td>Remove one edge</td><td>Planar</td><td>Planar</td></tr>
+ </table>
+
+ <h2>Important minimum properties</h2>
+ <ul>
+ <li>K₅ is a non-planar simple graph with the minimum possible number of vertices: 5.</li>
+ <li>K₃,₃ is a non-planar simple graph with the minimum possible number of edges: 9.</li>
+ </ul>
+
+ <div class="formula">K₅: (n,e) = (5,10)<br>K₃,₃: (n,e) = (6,9)</div>
+
+ <div class="callout">
+ <b>GATE memory trick:</b> K₅ has 5 vertices and 10 edges. K₃,₃ has 6 vertices and 9 edges.
+ </div>`
+},
+
+{
+ title:"Embedding and Faces",
+ body:`
+ <div class="section-label">04 · Regions</div>
+ <h1>Embedding & Faces</h1>
+
+ <p>An <b>embedding</b> is a drawing of a planar graph on a plane without edge crossings.</p>
+
+ <p>When a connected planar graph is drawn on a plane, it divides the plane into different regions called <b>faces</b>.</p>
+
+ <h2>Types of regions</h2>
+ <ul>
+ <li><b>Bounded faces:</b> Closed regions enclosed by edges.</li>
+ <li><b>Unbounded face:</b> The outer region extending infinitely in the plane.</li>
+ </ul>
+
+ <div class="diagram">
+ <svg viewBox="0 0 320 190">
+ <g stroke="#385779" stroke-width="3" fill="none">
+ <path d="M65 40 L255 40 L255 145 L65 145 Z"/>
+ <path d="M65 40 L160 145 L255 40"/>
+ </g>
+ <g fill="#d6ad63">
+ <circle cx="65" cy="40" r="8"/><circle cx="255" cy="40" r="8"/>
+ <circle cx="255" cy="145" r="8"/><circle cx="65" cy="145" r="8"/>
+ <circle cx="160" cy="145" r="8"/>
+ </g>
+ <g fill="#477a5a" font-size="12" font-weight="bold" text-anchor="middle">
+ <text x="155" y="88">F₁</text>
+ <text x="205" y="105">F₂</text>
+ </g>
+ <text x="160" y="180" fill="#385779" font-size="12" text-anchor="middle">Outer face surrounds the drawing</text>
+ </svg>
+ <div class="diagram-caption">A planar embedding divides the plane into faces.</div>
+ </div>
+
+ <div class="callout">
+ <b>Important:</b> Always include the outer unbounded face while counting total faces.
+ </div>`
+},
+
+{
+ title:"Degree of a Region",
+ body:`
+ <div class="section-label">05 · Face degree</div>
+ <h1>Degree of a Region</h1>
+
+ <p>The degree of a region d(Rᵢ) is the number of edge occurrences encountered while tracing the boundary of that face.</p>
+
+ <div class="formula">d(Rᵢ) = Number of boundary edge occurrences</div>
+
+ <h2>Important rules</h2>
+ <ul>
+ <li>An ordinary edge separating two distinct faces contributes once to each face.</li>
+ <li>A bridge may have the same face on both sides, so it is counted twice in that face boundary.</li>
+ <li>A self-loop contributes two edge occurrences to the boundary walk.</li>
+ </ul>
+
+ <h2>Example: Bridge edge</h2>
+ <div class="diagram">
+ <svg viewBox="0 0 320 155">
+ <path d="M55 75 L265 75" stroke="#385779" stroke-width="4"/>
+ <path d="M150 75 L150 25" stroke="#b1833d" stroke-width="5"/>
+ <g fill="#d6ad63">
+ <circle cx="55" cy="75" r="13"/><circle cx="265" cy="75" r="13"/>
+ <circle cx="150" cy="75" r="13"/><circle cx="150" cy="25" r="10"/>
+ </g>
+ <g fill="#385779" font-size="12" text-anchor="middle">
+ <text x="160" y="14">Bridge</text>
+ <text x="160" y="115">Same face on both sides</text>
+ </g>
+ </svg>
+ <div class="diagram-caption">A bridge is counted twice in the boundary walk of its face.</div>
+ </div>
+
+ <div class="callout">
+ <b>Exam trap:</b> Degree of a face is based on boundary occurrences, not merely the number of distinct edges.
+ </div>`
+},
+
+{
+ title:"Handshaking Lemma for Faces",
+ body:`
+ <div class="section-label">06 · Important theorem</div>
+ <h1>Face Handshaking Lemma</h1>
+
+ <p>For a planar embedding, the sum of the degrees of all faces equals twice the total number of edges.</p>
+
+ <div class="formula">∑ d(Rᵢ) = 2e</div>
+
+ <h2>Why does this work?</h2>
+ <ol class="steps">
+ <li>Every edge has two sides.</li>
+ <li>Each side contributes one occurrence to a face boundary.</li>
+ <li>If both sides belong to the same face, the edge is counted twice in that face.</li>
+ <li>Therefore, every edge contributes exactly two occurrences overall.</li>
+ </ol>
+
+ <div class="formula">Total face degree = 2 × Number of edges</div>
+
+ <h2>Example</h2>
+ <p>Suppose a planar graph has 7 edges.</p>
+ <div class="formula">∑ d(Rᵢ) = 2 × 7 = 14</div>
+
+ <div class="callout">
+ <b>Remember:</b> There are two useful handshaking identities:
+ <br><br>
+ Vertex degree sum = 2e
+ <br>
+ Face degree sum = 2e
+ </div>`
+},
+
+{
+ title:"Euler's Formula",
+ body:`
+ <div class="section-label">07 · Euler's theorem</div>
+ <h1>Euler's Formula</h1>
+
+ <p>For a connected planar graph:</p>
+
+ <div class="formula">n − e + f = 2</div>
+
+ <h2>Meaning of the symbols</h2>
+ <table>
+ <tr><th>Symbol</th><th>Meaning</th></tr>
+ <tr><td>n</td><td>Number of vertices</td></tr>
+ <tr><td>e</td><td>Number of edges</td></tr>
+ <tr><td>f</td><td>Total number of faces</td></tr>
+ </table>
+
+ <h2>Rearranging the formula</h2>
+ <div class="formula">f = 2 − n + e</div>
+ <div class="formula">e = n + f − 2</div>
+
+ <h2>Example from class notes</h2>
+ <div class="example">
+ <div class="example-title">Given</div>
+ <p>n = 10 vertices</p>
+ <p>e = 15 edges</p>
+ <p>The graph is connected and planar.</p>
+ <div class="formula">f = 2 − 10 + 15 = 7</div>
+ <p><b>Total faces = 7</b></p>
+ <p>Bounded faces = 7 − 1 = 6</p>
+ </div>
+
+ <div class="callout">
+ <b>GATE reminder:</b> The total number of faces includes the outer unbounded face.
+ </div>`
+},
+
+{
+ title:"Disconnected Planar Graphs",
+ body:`
+ <div class="section-label">08 · Generalized Euler formula</div>
+ <h1>Disconnected Planar Graph</h1>
+
+ <p>For a planar graph having k connected components:</p>
+
+ <div class="formula">n − e + f = k + 1</div>
+
+ <h2>Connected vs. disconnected</h2>
+ <table>
+ <tr><th>Graph type</th><th>Euler formula</th></tr>
+ <tr><td>Connected (k = 1)</td><td>n − e + f = 2</td></tr>
+ <tr><td>Disconnected</td><td>n − e + f = k + 1</td></tr>
+ </table>
+
+ <h2>Example</h2>
+ <div class="example">
+ <div class="example-title">Given</div>
+ <p>Number of vertices: n = 8</p>
+ <p>Number of edges: e = 5</p>
+ <p>Number of components: k = 3</p>
+
+ <h3>Apply the formula</h3>
+ <div class="formula">8 − 5 + f = 3 + 1</div>
+ <div class="formula">3 + f = 4</div>
+ <div class="formula">f = 1</div>
+ </div>
+
+ <div class="callout">
+ <b>Important:</b> The generalized formula applies to planar graphs with k connected components. The outer face is still counted once.
+ </div>`
+},
+
+{
+ title:"Planar Edge Inequality",
+ body:`
+ <div class="section-label">09 · High importance</div>
+ <h1>Planar Edge Bound</h1>
+
+ <p>For a simple connected planar graph with n ≥ 3 vertices:</p>
+
+ <div class="formula">e ≤ 3n − 6</div>
+
+ <h2>Conditions</h2>
+ <ul>
+ <li>The graph must be planar.</li>
+ <li>The graph must be simple: no loops and no parallel edges.</li>
+ <li>The graph must be connected.</li>
+ <li>n must be at least 3.</li>
+ </ul>
+
+ <h2>Derivation: Step by step</h2>
+
+ <ol class="steps">
+ <li>In a simple connected planar graph with n ≥ 3, every face boundary has degree at least 3.</li>
+ <li>Therefore, the sum of all face degrees is at least 3f.</li>
+ <li>By the face handshaking lemma, the sum of face degrees equals 2e.</li>
+ <li>Thus, 2e ≥ 3f.</li>
+ <li>Euler's formula gives f = 2 + e − n.</li>
+ </ol>
+
+ <div class="formula">2e ≥ 3(2 + e − n)</div>
+ <div class="formula">2e ≥ 6 + 3e − 3n</div>
+ <div class="formula">3n − 6 ≥ e</div>
+
+ <div class="callout">
+ <b>Final result:</b> e ≤ 3n − 6.
+ </div>`
+},
+
+{
+ title:"Contrapositive Non-Planarity Test",
+ body:`
+ <div class="section-label">10 · GATE favourite</div>
+ <h1>Non-Planarity Test</h1>
+
+ <p>We know that if a simple connected graph is planar, then:</p>
+
+ <div class="formula">e ≤ 3n − 6</div>
+
+ <h2>Contrapositive</h2>
+ <p>If the edge count exceeds the upper bound, the graph cannot be planar.</p>
+
+ <div class="formula">If e > 3n − 6<br>Then G is non-planar.</div>
+
+ <h2>Example from class notes</h2>
+ <div class="example">
+ <div class="example-title">Given</div>
+ <p>n = 11 vertices</p>
+ <p>e = 28 edges</p>
+
+ <h3>Step 1: Calculate the bound</h3>
+ <div class="formula">3n − 6 = 3(11) − 6 = 27</div>
+
+ <h3>Step 2: Compare</h3>
+ <div class="formula">28 > 27</div>
+
+ <h3>Conclusion</h3>
+ <p>The graph violates the necessary planar edge bound.</p>
+ <div class="callout"><b>Answer: The graph is non-planar.</b></div>
+ </div>
+
+ <h2>Very important limitation</h2>
+ <p>The inequality is a <b>necessary condition</b>, not a sufficient condition.</p>
+
+ <p>Satisfying e ≤ 3n − 6 does not prove that a graph is planar.</p>
+ <div class="callout">
+ <b>Remember:</b> Failure of the inequality proves non-planarity. Passing the inequality does not prove planarity.
+ </div>`
+},
+
+{
+ title:"Why K3,3 Passes the Bound",
+ body:`
+ <div class="section-label">11 · Common GATE trap</div>
+ <h1>The K₃,₃ Inequality Case</h1>
+
+ <p>K₃,₃ is non-planar. But does it violate the simple planar edge inequality?</p>
+
+ <div class="example">
+ <div class="example-title">Given K₃,₃</div>
+ <p>n = 6 vertices</p>
+ <p>e = 9 edges</p>
+
+ <h2>Apply the inequality</h2>
+ <div class="formula">3n − 6 = 3(6) − 6 = 12</div>
+
+ <div class="formula">9 ≤ 12</div>
+ </div>
+
+ <h2>What do we conclude?</h2>
+ <p>K₃,₃ satisfies the necessary edge inequality, but it is still non-planar.</p>
+
+ <div class="callout">
+ <b>Key lesson:</b> The inequality alone cannot detect every non-planar graph.
+ </div>
+
+ <h2>Compare the two tests</h2>
+ <table>
+ <tr><th>Graph</th><th>Edge bound</th><th>Conclusion</th></tr>
+ <tr><td>n=11, e=28</td><td>28 > 27</td><td>Non-planar</td></tr>
+ <tr><td>K₃,₃</td><td>9 ≤ 12</td><td>Test inconclusive</td></tr>
+ </table>
+
+ <p>For a complete characterization of planarity, Kuratowski's theorem uses subdivisions of K₅ and K₃,₃.</p>`
+},
+
+{
+ title:"Solved Problem — Euler Formula",
+ body:`
+ <div class="section-label">12 · Solved problem 01</div>
+ <h1>Find the Number of Faces</h1>
+
+ <div class="example">
+ <div class="example-title">Problem</div>
+ <p>A connected planar graph has 12 vertices and 20 edges. Find the total number of faces and bounded faces.</p>
+ </div>
+
+ <h2>Step 1: Identify the formula</h2>
+ <div class="formula">n − e + f = 2</div>
+
+ <h2>Step 2: Substitute values</h2>
+ <div class="formula">12 − 20 + f = 2</div>
+
+ <h2>Step 3: Solve</h2>
+ <div class="formula">f − 8 = 2</div>
+ <div class="formula">f = 10</div>
+
+ <h2>Step 4: Find bounded faces</h2>
+ <div class="formula">Bounded faces = 10 − 1 = 9</div>
+
+ <div class="callout">
+ <b>Final Answer:</b> Total faces = 10; bounded faces = 9.
+ </div>`
+},
+
+{
+ title:"Solved Problem — Planar Edge Bound",
+ body:`
+ <div class="section-label">13 · Solved problem 02</div>
+ <h1>Maximum Number of Edges</h1>
+
+ <div class="example">
+ <div class="example-title">Problem</div>
+ <p>Find the maximum possible number of edges in a simple planar graph having 15 vertices.</p>
+ </div>
+
+ <h2>Step 1: Apply the formula</h2>
+ <div class="formula">e ≤ 3n − 6</div>
+
+ <h2>Step 2: Substitute n = 15</h2>
+ <div class="formula">e ≤ 3(15) − 6</div>
+
+ <h2>Step 3: Calculate</h2>
+ <div class="formula">e ≤ 45 − 6</div>
+ <div class="formula">e ≤ 39</div>
+
+ <div class="callout">
+ <b>Final Answer:</b> Maximum possible edges = 39.
+ </div>
+
+ <p>This bound is attainable by a triangulated planar graph for n ≥ 3.</p>`
+},
+
+{
+ title:"Solved Problem — Disconnected Graph",
+ body:`
+ <div class="section-label">14 · Solved problem 03</div>
+ <h1>Find Faces in a Disconnected Graph</h1>
+
+ <div class="example">
+ <div class="example-title">Problem</div>
+ <p>A disconnected planar graph has:</p>
+ <ul>
+ <li>n = 10 vertices</li>
+ <li>e = 12 edges</li>
+ <li>k = 3 connected components</li>
+ </ul>
+ <p>Find the number of faces.</p>
+ </div>
+
+ <h2>Step 1: Use the generalized formula</h2>
+ <div class="formula">n − e + f = k + 1</div>
+
+ <h2>Step 2: Substitute</h2>
+ <div class="formula">10 − 12 + f = 3 + 1</div>
+
+ <h2>Step 3: Solve</h2>
+ <div class="formula">f − 2 = 4</div>
+ <div class="formula">f = 6</div>
+
+ <div class="callout">
+ <b>Final Answer:</b> The graph has 6 faces, including the outer face.
+ </div>`
+},
+
+{
+ title:"GATE Practice — Test Yourself",
+ body:`
+ <div class="section-label">15 · Practice set 01</div>
+ <h1>Test Your Understanding</h1>
+ <p>Attempt each question before revealing the solution. Your score will be tracked.</p>
+
+ <div class="question">
+ <div class="question-title">Q1. A connected planar graph has 8 vertices and 12 edges. Find the number of faces.</div>
+ <button onclick="answer(this,false)">A. 4</button>
+ <button onclick="answer(this,true)">B. 6</button>
+ <button onclick="answer(this,false)">C. 8</button>
+ <button onclick="answer(this,false)">D. 10</button>
+ <div class="answer"><b>Correct: B — 6.</b><br>f = 2 − n + e = 2 − 8 + 12 = 6.</div>
+ </div>
+
+ <div class="question">
+ <div class="question-title">Q2. Which of the following graphs is non-planar?</div>
+ <button onclick="answer(this,false)">A. K₄</button>
+ <button onclick="answer(this,true)">B. K₅</button>
+ <button onclick="answer(this,false)">C. A tree</button>
+ <button onclick="answer(this,false)">D. A cycle graph</button>
+ <div class="answer"><b>Correct: B — K₅.</b><br>K₅ is one of the fundamental non-planar graphs.</div>
+ </div>
+
+ <div class="question">
+ <div class="question-title">Q3. A simple connected planar graph has 10 vertices. What is the maximum possible number of edges?</div>
+ <button onclick="answer(this,false)">A. 20</button>
+ <button onclick="answer(this,true)">B. 24</button>
+ <button onclick="answer(this,false)">C. 27</button>
+ <button onclick="answer(this,false)">D. 30</button>
+ <div class="answer"><b>Correct: B — 24.</b><br>e ≤ 3(10) − 6 = 24.</div>
+ </div>
+
+ <div class="question">
+ <div class="question-title">Q4. K₃,₃ has 6 vertices and 9 edges. What does the inequality e ≤ 3n − 6 tell us?</div>
+ <button onclick="answer(this,false)">A. K₃,₃ is planar</button>
+ <button onclick="answer(this,false)">B. K₃,₃ violates the inequality</button>
+ <button onclick="answer(this,true)">C. The inequality is inconclusive</button>
+ <button onclick="answer(this,false)">D. K₃,₃ has 12 edges</button>
+ <div class="answer"><b>Correct: C.</b><br>9 ≤ 12. Passing the necessary bound does not establish planarity.</div>
+ </div>
+
+ <div class="question">
+ <div class="question-title">Q5. The sum of degrees of all faces in a planar graph with 14 edges is:</div>
+ <button onclick="answer(this,false)">A. 14</button>
+ <button onclick="answer(this,true)">B. 28</button>
+ <button onclick="answer(this,false)">C. 42</button>
+ <button onclick="answer(this,false)">D. 56</button>
+ <div class="answer"><b>Correct: B — 28.</b><br>Face handshaking lemma: ∑d(Rᵢ) = 2e = 28.</div>
+ </div>
+
+ <div class="question">
+ <div class="question-title">Q6. A planar graph has 3 connected components. Which Euler formula is correct?</div>
+ <button onclick="answer(this,false)">A. n − e + f = 2</button>
+ <button onclick="answer(this,true)">B. n − e + f = 4</button>
+ <button onclick="answer(this,false)">C. n + e + f = 4</button>
+ <button onclick="answer(this,false)">D. n − e − f = 4</button>
+ <div class="answer"><b>Correct: B — 4.</b><br>n − e + f = k + 1 = 3 + 1 = 4.</div>
+ </div>
+
+ <div class="callout" id="score">Your score: 0 / 0 attempted</div>
+ <button class="btn gold" onclick="resetQuiz()">Reset Quiz</button>
+ `
+},
+
+{
+ title:"Lesson 11 — Quick Revision",
+ body:`
+ <div class="section-label">16 · Revision sheet</div>
+ <h1>Remember These Points</h1>
+
+ <table>
+ <tr><th>Concept</th><th>Key point</th></tr>
+ <tr><td>Planar graph</td><td>Crossing-free embedding exists</td></tr>
+ <tr><td>Non-planar</td><td>No crossing-free embedding exists</td></tr>
+ <tr><td>K₅</td><td>5 vertices, 10 edges</td></tr>
+ <tr><td>K₃,₃</td><td>6 vertices, 9 edges</td></tr>
+ <tr><td>Face</td><td>Region in a planar embedding</td></tr>
+ <tr><td>Face degree</td><td>Boundary edge occurrences</td></tr>
+ <tr><td>Face handshaking</td><td>∑d(Rᵢ) = 2e</td></tr>
+ <tr><td>Connected Euler</td><td>n − e + f = 2</td></tr>
+ <tr><td>Disconnected Euler</td><td>n − e + f = k + 1</td></tr>
+ <tr><td>Planar edge bound</td><td>e ≤ 3n − 6</td></tr>
+ </table>
+
+ <h2>Must Remember Formulas</h2>
+ <div class="formula">∑ d(Rᵢ) = 2e</div>
+ <div class="formula">n − e + f = 2</div>
+ <div class="formula">n − e + f = k + 1</div>
+ <div class="formula">e ≤ 3n − 6</div>
+
+ <div class="callout">
+ <b>Critical GATE point:</b> If e > 3n − 6, the simple graph is non-planar. If e ≤ 3n − 6, no conclusion about planarity can be made from this inequality alone.
+ </div>
+
+ <h2 style="text-align:center;margin-top:45px">MASTER THE CONCEPT</h2>
+ <p style="text-align:center">Understand the concept. Master the logic. Solve the problem.</p>
+ <div class="callout"><b>Lesson 11 completed.</b> Revise the formulas and solve all six practice questions again without looking at the answers.</div>
+ `
+}
+
+];
+
+let current=0;
+let fontSize=17;
+let score=0;
+let answered=0;
+let touchX=0;
+let toastTimer=null;
+
+const book=document.getElementById("book");
+const body=document.body;
+
+function render(){
+ book.innerHTML="";
+ const mobile=innerWidth<=760;
+ const indices=mobile?[current]:[current,current+1];
+
+ indices.forEach((i,j)=>{
+  if(i>=pages.length)return;
+
+  const data=pages[i];
+  const el=document.createElement("article");
+
+  el.className="page "+(mobile?"active":j===0?"left":"right");
+  el.style.fontSize=fontSize+"px";
+
+  if(data.cover){
+   el.innerHTML=`
+    <div class="cover">
+     <div class="cover-emblem">✦</div>
+     <div class="cover-kicker">${data.tag}</div>
+     <h1>${data.title}</h1>
+     <h2>${data.subtitle}</h2>
+     <p>${data.description}</p>
+     <div class="cover-bottom">GATE COMPUTER SCIENCE · VOLUME 01</div>
+    </div>
+    <div class="page-number">${i+1}</div>`;
+  }else{
+   el.innerHTML=data.body+`<div class="page-number">${i+1}</div>`;
+  }
+
+  book.appendChild(el);
+ });
+
+ document.getElementById("pageInput").value=current+1;
+ document.getElementById("total").textContent=pages.length;
+
+ document.getElementById("progress").style.width=
+ ((current+1)/pages.length*100)+"%";
+
+ localStorage.setItem(STORAGE_KEY,current);
+
+ document.querySelectorAll("#tocList button").forEach(b=>{
+  b.classList.toggle("selected",Number(b.dataset.page)===current);
+ });
+}
+
+function turn(direction){
+ const old=current;
+ current=Math.max(0,Math.min(pages.length-1,current+direction));
+ if(old===current)return;
+
+ book.classList.remove("turn-next","turn-prev");
+ void book.offsetWidth;
+ book.classList.add(direction>0?"turn-next":"turn-prev");
+
+ render();
+
+ setTimeout(()=>{
+  book.classList.remove("turn-next","turn-prev");
+ },720);
+}
+
+function next(){
+ if(current<pages.length-1)turn(1);
+}
+
+function previous(){
+ if(current>0)turn(-1);
+}
+
+function go(){
+ const n=Number(document.getElementById("pageInput").value);
+
+ if(Number.isInteger(n)&&n>=1&&n<=pages.length){
+  current=n-1;
+  render();
+ }else{
+  showToast("Enter a valid page number");
+ }
+}
+
+function changeFont(n){
+ fontSize=Math.max(14,Math.min(25,fontSize+n));
+ render();
+}
+
+function toggleTheme(){
+ body.classList.toggle("reader-dark");
+ showToast(
+  body.classList.contains("reader-dark")
+  ?"Night reading mode enabled"
+  :"Day reading mode enabled"
+ );
+}
+
+function toggleTOC(){
+ document.getElementById("toc").classList.toggle("open");
+ document.getElementById("overlay").classList.toggle("show");
+}
+
+function buildTOC(){
+ const list=document.getElementById("tocList");
+ list.innerHTML="";
+
+ pages.forEach((p,i)=>{
+  const b=document.createElement("button");
+
+  b.textContent=(i+1).toString().padStart(2,"0")+" · "+p.title;
+  b.dataset.page=i;
+
+  b.onclick=()=>{
+   current=i;
+   render();
+   toggleTOC();
+  };
+
+  list.appendChild(b);
+ });
+}
+
+function getBookmarks(){
+ try{
+  const value=JSON.parse(localStorage.getItem(BOOKMARK_KEY)||"[]");
+  return Array.isArray(value)?value:[];
+ }catch(e){
+  return [];
+ }
+}
+
+function bookmark(){
+ let list=getBookmarks();
+
+ if(list.includes(current)){
+  list=list.filter(x=>x!==current);
+  showToast("Bookmark removed");
+ }else{
+  list.push(current);
+  showToast("Page saved to bookmarks");
+ }
+
+ localStorage.setItem(BOOKMARK_KEY,JSON.stringify(list));
+}
+
+function showBookmarks(){
+ const list=getBookmarks();
+
+ if(!list.length){
+  showToast("No saved pages yet");
+  return;
+ }
+
+ const choice=prompt(
+  "Saved pages: "+list.map(x=>x+1).join(", ")+
+  ". Enter page number to open:"
+ );
+
+ if(choice!==null){
+  const n=Number(choice);
+
+  if(Number.isInteger(n)&&n>=1&&n<=pages.length&&list.includes(n-1)){
+   current=n-1;
+   render();
+  }else{
+   showToast("Select one of your saved pages");
+  }
+ }
+}
+
+function answer(btn,correct){
+ const q=btn.closest(".question");
+
+ if(q.dataset.done)return;
+
+ q.dataset.done="1";
+ answered++;
+
+ if(correct){
+  score++;
+  btn.style.background="#cce6cf";
+  btn.style.borderColor="#72a67b";
+ }else{
+  btn.style.background="#f1d4d0";
+  btn.style.borderColor="#d69b91";
+
+  const correctAnswer=q.querySelector(".answer");
+  const match=correctAnswer.textContent.match(/Correct:\s*([A-D])/);
+
+  if(match){
+   q.querySelectorAll("button").forEach(b=>{
+    if(b.textContent.trim().startsWith(match[1]+".")){
+     b.style.background="#cce6cf";
+     b.style.borderColor="#72a67b";
+    }
+   });
+  }
+ }
+
+ q.querySelectorAll("button").forEach(b=>b.disabled=true);
+ q.querySelector(".answer").classList.add("show");
+
+ const scoreBox=document.getElementById("score");
+
+ if(scoreBox){
+  scoreBox.textContent=
+  "Your score: "+score+" / "+answered+" attempted";
+ }
+}
+
+function resetQuiz(){
+ score=0;
+ answered=0;
+
+ const questions=book.querySelectorAll(".question");
+
+ questions.forEach(q=>{
+  delete q.dataset.done;
+
+  q.querySelectorAll("button").forEach(b=>{
+   b.disabled=false;
+   b.style.background="";
+   b.style.borderColor="";
+  });
+
+  q.querySelector(".answer").classList.remove("show");
+ });
+
+ const scoreBox=document.getElementById("score");
+
+ if(scoreBox)scoreBox.textContent="Your score: 0 / 0 attempted";
+
+ showToast("Quiz reset successfully");
+}
+
+function showToast(msg){
+ const t=document.getElementById("toast");
+
+ t.textContent=msg;
+ t.classList.add("show");
+
+ clearTimeout(toastTimer);
+
+ toastTimer=setTimeout(()=>{
+  t.classList.remove("show");
+ },2200);
+}
+
+document.addEventListener("keydown",e=>{
+ if(e.key==="ArrowRight")next();
+ if(e.key==="ArrowLeft")previous();
+
+ if(e.key==="Escape"&&document.getElementById("toc").classList.contains("open")){
+  toggleTOC();
+ }
+});
+
+book.addEventListener("touchstart",e=>{
+ touchX=e.changedTouches[0].screenX;
+},{passive:true});
+
+book.addEventListener("touchend",e=>{
+ const dx=e.changedTouches[0].screenX-touchX;
+
+ if(dx<-60)next();
+ if(dx>60)previous();
+},{passive:true});
+
+window.addEventListener("resize",render);
+
+try{
+ const saved=Number(localStorage.getItem(STORAGE_KEY)||0);
+ current=Number.isInteger(saved)?Math.max(0,Math.min(pages.length-1,saved)):0;
+}catch(e){
+ current=0;
+}
+
+buildTOC();
+render();
+</script>
+
+</body>
+</html>
